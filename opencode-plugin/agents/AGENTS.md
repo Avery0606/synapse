@@ -8,7 +8,8 @@
 
 ## 目录开发指南
 
-- 添加权限时，后面的规则会覆盖前面的规则，如 git * deny 在前，git diff allow 在后，则 diff 为 allow
+- 权限使用 V2 `permissions` 数组。后面的规则覆盖前面的规则，如 `git *` deny 在前，`git diff` allow 在后，则 diff 为 allow
+- action 名称：`bash` 写 `shell`，`task` 写 `subagent`，`edit`/`write`/`patch` 都写 `edit`
 
 ## 注意事项
 - 成员变更同步要求：新增或删除子员工，需要同步修改以下内容：

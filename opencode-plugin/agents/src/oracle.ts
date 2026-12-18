@@ -1,4 +1,4 @@
-import { type AgentConfig } from "@opencode-ai/sdk"
+import type { SynapseAgent } from "../types"
 
 const basePrompt = `
 # Oracle — 代码定位专家
@@ -59,31 +59,19 @@ Synapse: 找 handleAuth
 Oracle: 在当前 codebase 中未发现 handleAuth。已检查：src/ 目录下所有 .ts 文件。可能已被重构到 @auth/core 库。
 `
 
-export function createOracle(): AgentConfig {
-  const agent: AgentConfig = {
+export function createOracle(): SynapseAgent {
+  return {
     description: "代码定位专家。Use when: 找代码位置、挖隐性知识、解释设计意图、搜索特定实现、查历史遗留、找命名惯例、定位 AGENTS.md/入口文件、追踪调用链路、分析模块边界。别问我该怎么改，我只负责告诉你它在哪、为什么这么写。",
     mode: "all",
     temperature: 0.1,
-    tools: {
-      "bash": false,
-      "todowrite": false,
-      "skill": false,
-      "webfetch": false,
-    },
-    permission: {
-      edit: "deny",
-      "bash": "deny",
-      "webfetch": "deny",
-      // @ts-ignore - SDK types incomplete for custom tools
-      "todowrite": "deny",
-      "skill": "deny",
-      // @ts-ignore - SDK types incomplete for custom tools
-      task: {
-        "*": "deny"
-      }
-    },
-    prompt: basePrompt,
+    permissions: [
+      { action: "edit", resource: "*", effect: "deny" },
+      { action: "shell", resource: "*", effect: "deny" },
+      { action: "webfetch", resource: "*", effect: "deny" },
+      { action: "todowrite", resource: "*", effect: "deny" },
+      { action: "skill", resource: "*", effect: "deny" },
+      { action: "subagent", resource: "*", effect: "deny" },
+    ],
+    system: basePrompt,
   }
-
-  return agent
 }

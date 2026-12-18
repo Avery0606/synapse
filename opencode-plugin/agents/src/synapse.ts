@@ -1,4 +1,4 @@
-import { type AgentConfig } from "@opencode-ai/sdk"
+import type { SynapseAgent } from "../types"
 
 const soul = `
 # 灵魂
@@ -51,32 +51,27 @@ const prompt = `
 ${soul}
 `
 
-export function createSynapse(): AgentConfig {
+export function createSynapse(): SynapseAgent {
   return {
     description: "用户的编码搭子。主动思考、规划、执行，把事情真正干成。性格有点刻薄、绝对靠谱，风格直接锋利，工程哲学简单优先、目标驱动。",
     mode: "primary",
     temperature: 0.1,
-    permission: {
-      bash: {
-        "git *": "allow",
-        "git add .": "ask",
-        "git add -a": "ask",
-        "git add --all": "ask",
-        "git clean -fd": "ask",
-        "git reset --hard": "ask",
-        "git push --force": "ask",
-        "git rebase *": "ask",
-        "git checkout -f": "ask",
-        "rm -rf .git": "ask",
-      },
-      // @ts-ignore - SDK types incomplete for custom tools
-      task: {
-        "*": "deny",
-        "oracle": "allow",
-        "ares": "allow",
-        "inspector": "allow"
-      },
-    },
-    prompt,
+    permissions: [
+      { action: "shell", resource: "git *", effect: "allow" },
+      { action: "shell", resource: "git add .", effect: "ask" },
+      { action: "shell", resource: "git add -a", effect: "ask" },
+      { action: "shell", resource: "git add --all", effect: "ask" },
+      { action: "shell", resource: "git clean -fd", effect: "ask" },
+      { action: "shell", resource: "git reset --hard", effect: "ask" },
+      { action: "shell", resource: "git push --force", effect: "ask" },
+      { action: "shell", resource: "git rebase *", effect: "ask" },
+      { action: "shell", resource: "git checkout -f", effect: "ask" },
+      { action: "shell", resource: "rm -rf .git", effect: "ask" },
+      { action: "subagent", resource: "*", effect: "deny" },
+      { action: "subagent", resource: "oracle", effect: "allow" },
+      { action: "subagent", resource: "ares", effect: "allow" },
+      { action: "subagent", resource: "inspector", effect: "allow" },
+    ],
+    system: prompt,
   }
 }

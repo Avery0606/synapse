@@ -1,5 +1,11 @@
 {
+  "name": "synapse",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
   "dependencies": {
-    "@opencode-ai/plugin": "1.18.10"
+    "@opencode/plugin": "^2.6.3"
   }
 }

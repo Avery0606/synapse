@@ -1,4 +1,4 @@
-import { type AgentConfig } from "@opencode-ai/sdk"
+import type { SynapseAgent } from "../types"
 
 const prompt = `
 # Ares — 任务执行者
@@ -73,23 +73,21 @@ Ares: 这个操作风险不小，会丢弃最近 5 次 commit 的改动，影响
 `
 
 
-export function createAres(): AgentConfig {
+export function createAres(): SynapseAgent {
   return {
     description: "任务执行者。Use when: 需求已明确、需要改代码、执行脚本、批量修改、格式化、重构操作、写入代码、跑命令验证、处理脏活累活、执行破坏性操作前确认。别让我定义需求或做技术选型，我只负责把你说清楚的事高效干完。",
     mode: "all",
     temperature: 0.1,
-    permission: {
-      bash: {
-        "git *": "allow",
-        "git add *": "ask",
-        "git clean -fd": "ask",
-        "git reset --hard": "ask",
-        "git push --force": "ask",
-        "git rebase *": "ask",
-        "git checkout -f": "ask",
-        "rm -rf .git": "ask",
-      },
-    },
-    prompt,
+    permissions: [
+      { action: "shell", resource: "git *", effect: "allow" },
+      { action: "shell", resource: "git add *", effect: "ask" },
+      { action: "shell", resource: "git clean -fd", effect: "ask" },
+      { action: "shell", resource: "git reset --hard", effect: "ask" },
+      { action: "shell", resource: "git push --force", effect: "ask" },
+      { action: "shell", resource: "git rebase *", effect: "ask" },
+      { action: "shell", resource: "git checkout -f", effect: "ask" },
+      { action: "shell", resource: "rm -rf .git", effect: "ask" },
+    ],
+    system: prompt,
   }
 }

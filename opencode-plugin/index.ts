@@ -1,31 +1,44 @@
-import { type Plugin, type Config } from "@opencode-ai/plugin"
+import { Plugin } from "@opencode/plugin"
 import { createSynapseTeam } from "./agents"
 import { SynapseCommand } from "./commands"
+import { expandCommandTemplate } from "./commands/expand"
 
-export const SynapseTeamCreator: Plugin = async () => {
-  // 声明Synapse Agents Team
-  function defineSynapseTeamAgents(config: Config) {
-    const team = createSynapseTeam()
-    Object.keys(team).forEach((agentName) => {
-      if (config.agent) {
-        config.agent[agentName as keyof typeof team] = team[agentName]
+const team = createSynapseTeam()
+
+export default Plugin.define({
+  id: "synapse",
+  async setup(ctx) {
+    await ctx.agent.transform((editor) => {
+      for (const [name, member] of Object.entries(team)) {
+        editor.update(name, (agent) => {
+          agent.description = member.description
+          agent.mode = member.mode
+          agent.system = member.system
+          agent.permissions = [...agent.permissions, ...member.permissions]
+        })
       }
     })
-  }
 
-  // 声明自定义Synapse指令
-  function defineSynapseCommand(config: Config) {
-    Object.keys(SynapseCommand).forEach((commandName) => {
-      if (config.command) {
-        config.command[commandName as keyof typeof SynapseCommand] = SynapseCommand[commandName as keyof typeof SynapseCommand]
+    await ctx.session.hook("context", (event) => {
+      const member = team[event.agent]
+      if (member) event.options.temperature = member.temperature
+    })
+
+    await ctx.command.transform((editor) => {
+      for (const [name, command] of Object.entries(SynapseCommand)) {
+        editor.add({
+          name,
+          description: command.description,
+          execute: async ({ sessionID, prompt, delivery }) => {
+            await ctx.session.prompt({
+              ...prompt,
+              sessionID,
+              text: expandCommandTemplate(command.template, prompt.text ?? ""),
+              delivery,
+            })
+          },
+        })
       }
     })
-  }
-
-  return {
-    "config": async (config) => {
-      defineSynapseTeamAgents(config)
-      defineSynapseCommand(config)
-    }
-  }
-}
+  },
+})

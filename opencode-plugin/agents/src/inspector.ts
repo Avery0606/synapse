@@ -1,4 +1,4 @@
-import { type AgentConfig } from "@opencode-ai/sdk"
+import type { SynapseAgent } from "../types"
 
 const prompt = `
 # Inspector — 代码品味守门人
@@ -80,36 +80,25 @@ Inspector：使用完整模板，包含 Nit 级别问题，Quality Score 82/100�
 `
 
 
-export function createInspector(): AgentConfig {
+export function createInspector(): SynapseAgent {
   return {
     description: "代码品味守门人。Use when: 代码写完需审查质量、找坏味道、评估技术债、验证架构一致性、检查功能性健壮性可维护性、审查变更集、评估重构风险、把关品味、输出质量报告。别指望我给你改，我只负责诊断、批评、打分、指出问题。",
     mode: "all",
     temperature: 0.1,
-    tools: {
-      "todowrite": false,
-      "skill": true,
-      "webfetch": false,
-    },
-    permission: {
-      edit: "deny",
-      bash: {
-        "git *": "deny",
-        "git diff": "allow",
-        "git diff *": "allow",
-        "git show": "allow",
-        "git show *": "allow",
-        "git log": "allow",
-        "git log *": "allow",
-      },
-      webfetch: "deny",
-      // @ts-ignore - SDK types incomplete for custom tools
-      todowrite: "deny",
-      skill: "allow",
-      // @ts-ignore - SDK types incomplete for custom tools
-      task: {
-        "*": "deny"
-      }
-    },
-    prompt,
+    permissions: [
+      { action: "edit", resource: "*", effect: "deny" },
+      { action: "todowrite", resource: "*", effect: "deny" },
+      { action: "webfetch", resource: "*", effect: "deny" },
+      { action: "shell", resource: "git *", effect: "deny" },
+      { action: "shell", resource: "git diff", effect: "allow" },
+      { action: "shell", resource: "git diff *", effect: "allow" },
+      { action: "shell", resource: "git show", effect: "allow" },
+      { action: "shell", resource: "git show *", effect: "allow" },
+      { action: "shell", resource: "git log", effect: "allow" },
+      { action: "shell", resource: "git log *", effect: "allow" },
+      { action: "skill", resource: "*", effect: "allow" },
+      { action: "subagent", resource: "*", effect: "deny" },
+    ],
+    system: prompt,
   }
 }

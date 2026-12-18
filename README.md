@@ -30,8 +30,8 @@ S Y N A P S E
 
 ### 先决条件
 
-- Node.js（版本 14 或更高）
-- OpenCode 环境
+- Node.js（版本 18 或更高）
+- OpenCode V2
 - Git
 
 ### 安装
@@ -42,11 +42,13 @@ S Y N A P S E
 git clone https://github.com/Avery0606/synapse.git
 ```
 
-2. 在 `opencode.json` 中添加：
+2. 在 `opencode.json` 中添加插件目录（必须是目录，不能再指向 `index.ts`），并把默认 agent 设为 synapse：
 
 ```json
 {
-  "plugin": ["file:///<path-to>/synapse/opencode-plugin/index.ts"]
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "synapse",
+  "plugins": ["file:///<path-to>/synapse/opencode-plugin"]
 }
 ```
 
@@ -119,7 +121,7 @@ npm run setup-skills
   完全免费，开源贡献。
 
 - **兼容哪些 OpenCode 版本？**  
-  支持最新稳定版，详情见安装指南。
+  仅支持 OpenCode V2。V1 插件 API 无法在 V2 中运行。
 
 ## 🤝 贡献
 
